@@ -18,3 +18,17 @@ expertMode = true
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 20000
+
+[userenv]
+
+[userenv.shared]
+VITE_SUPABASE_URL = "https://rftmhxbcewxhwfrcpfkd.supabase.co"
+VITE_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJmdG1oeGJjZXd4aHdmcmNwZmtkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAxMTI2NzMsImV4cCI6MjA5NTY4ODY3M30.1ximCtzt58Cz3hg4VWldC-1RpbY4GqW2Osj1Vbse4UE"
+
+[[ports]]
+localPort = 8080
+externalPort = 80
+
+[[ports]]
+localPort = 23837
+externalPort = 3000

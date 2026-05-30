@@ -3,13 +3,25 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: CookNest API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: dishes
+    description: Dish catalog
+  - name: bookings
+    description: Booking management
+  - name: pricing
+    description: Dynamic pricing
+  - name: tracking
+    description: Live order tracking
+  - name: reviews
+    description: Cook reviews
+  - name: subscriptions
+    description: Subscription plans
 paths:
   /healthz:
     get:
@@ -24,6 +36,261 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /dishes:
+    get:
+      operationId: listDishes
+      tags: [dishes]
+      summary: List all dishes
+      parameters:
+        - name: cuisine
+          in: query
+          schema:
+            type: string
+        - name: complexity
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of dishes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Dish"
+
+  /dishes/{id}:
+    get:
+      operationId: getDish
+      tags: [dishes]
+      summary: Get dish by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Dish detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dish"
+
+  /dishes/popular:
+    get:
+      operationId: getPopularDishes
+      tags: [dishes]
+      summary: Get popular dishes
+      responses:
+        "200":
+          description: Popular dishes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Dish"
+
+  /pricing/calculate:
+    post:
+      operationId: calculatePrice
+      tags: [pricing]
+      summary: Calculate dynamic booking price
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PricingRequest"
+      responses:
+        "200":
+          description: Price breakdown
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PricingResult"
+
+  /bookings:
+    get:
+      operationId: listBookings
+      tags: [bookings]
+      summary: List user's bookings
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+    post:
+      operationId: createBooking
+      tags: [bookings]
+      summary: Create a new booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingInput"
+      responses:
+        "201":
+          description: Booking created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /bookings/{id}:
+    get:
+      operationId: getBooking
+      tags: [bookings]
+      summary: Get booking by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Booking detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /bookings/{id}/cancel:
+    post:
+      operationId: cancelBooking
+      tags: [bookings]
+      summary: Cancel a booking
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Booking cancelled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /bookings/recent:
+    get:
+      operationId: getRecentBookings
+      tags: [bookings]
+      summary: Get user's recent bookings (last 5)
+      responses:
+        "200":
+          description: Recent bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+
+  /tracking/{bookingId}:
+    get:
+      operationId: getTrackingStatus
+      tags: [tracking]
+      summary: Get live tracking status for a booking
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Tracking status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrackingStatus"
+
+  /reviews:
+    post:
+      operationId: createReview
+      tags: [reviews]
+      summary: Submit a review for a cook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewInput"
+      responses:
+        "201":
+          description: Review submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  /subscriptions/plans:
+    get:
+      operationId: listSubscriptionPlans
+      tags: [subscriptions]
+      summary: List available subscription plans
+      responses:
+        "200":
+          description: Subscription plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SubscriptionPlan"
+
+  /subscriptions/active:
+    get:
+      operationId: getActiveSubscription
+      tags: [subscriptions]
+      summary: Get user's active subscription
+      responses:
+        "200":
+          description: Active subscription
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+
+  /home/summary:
+    get:
+      operationId: getHomeSummary
+      tags: [bookings]
+      summary: Home screen summary - promotions, categories, popular dishes
+      responses:
+        "200":
+          description: Home summary data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HomeSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +301,263 @@ components:
       required:
         - status
 
+    Dish:
+      type: object
+      required: [id, name, cuisine, category, complexity, isVeg]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        cuisine:
+          type: string
+        category:
+          type: string
+          description: Basic, Standard, or Complex
+        complexity:
+          type: string
+          enum: [Basic, Standard, Complex]
+        isVeg:
+          type: boolean
+        description:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        popularityScore:
+          type: ["number", "null"]
+
+    PricingRequest:
+      type: object
+      required: [dishIds, durationHours]
+      properties:
+        dishIds:
+          type: array
+          items:
+            type: string
+        durationHours:
+          type: integer
+          enum: [1, 2, 3]
+        isInstant:
+          type: boolean
+        scheduledAt:
+          type: ["string", "null"]
+
+    PricingResult:
+      type: object
+      required: [cookingCharge, instantFee, total, complexity, durationHours]
+      properties:
+        cookingCharge:
+          type: number
+        instantFee:
+          type: number
+        total:
+          type: number
+        complexity:
+          type: string
+        durationHours:
+          type: integer
+        breakdown:
+          type: string
+
+    BookingInput:
+      type: object
+      required: [dishIds, durationHours, address, isInstant]
+      properties:
+        dishIds:
+          type: array
+          items:
+            type: string
+        durationHours:
+          type: integer
+          enum: [1, 2, 3]
+        cuisine:
+          type: string
+        address:
+          type: string
+        isInstant:
+          type: boolean
+        scheduledAt:
+          type: ["string", "null"]
+        cookingPreferences:
+          type: ["string", "null"]
+        paymentMethod:
+          type: string
+          enum: [upi, cod]
+
+    Booking:
+      type: object
+      required: [id, status, durationHours, totalAmount, createdAt]
+      properties:
+        id:
+          type: string
+        userId:
+          type: ["string", "null"]
+        cookId:
+          type: ["string", "null"]
+        cookName:
+          type: ["string", "null"]
+        cookPhoto:
+          type: ["string", "null"]
+        cookRating:
+          type: ["number", "null"]
+        status:
+          type: string
+          enum: [pending, assigned, on_the_way, arrived, arrival_confirmed, cooking, completed, cancelled]
+        durationHours:
+          type: integer
+        cuisine:
+          type: ["string", "null"]
+        address:
+          type: string
+        isInstant:
+          type: boolean
+        scheduledAt:
+          type: ["string", "null"]
+        totalAmount:
+          type: number
+        paymentMethod:
+          type: string
+        cookingPreferences:
+          type: ["string", "null"]
+        eta:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        dishNames:
+          type: array
+          items:
+            type: string
+
+    TrackingStatus:
+      type: object
+      required: [bookingId, status, updatedAt]
+      properties:
+        bookingId:
+          type: string
+        status:
+          type: string
+        cookName:
+          type: ["string", "null"]
+        cookPhoto:
+          type: ["string", "null"]
+        eta:
+          type: ["string", "null"]
+        latitude:
+          type: ["number", "null"]
+        longitude:
+          type: ["number", "null"]
+        cookLatitude:
+          type: ["number", "null"]
+        cookLongitude:
+          type: ["number", "null"]
+        timerStartedAt:
+          type: ["string", "null"]
+        updatedAt:
+          type: string
+
+    ReviewInput:
+      type: object
+      required: [bookingId, rating]
+      properties:
+        bookingId:
+          type: string
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: ["string", "null"]
+
+    Review:
+      type: object
+      required: [id, bookingId, rating, createdAt]
+      properties:
+        id:
+          type: string
+        bookingId:
+          type: string
+        cookId:
+          type: ["string", "null"]
+        rating:
+          type: integer
+        comment:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    SubscriptionPlan:
+      type: object
+      required: [id, name, price, bookingsPerMonth, discountPercent]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        price:
+          type: number
+        bookingsPerMonth:
+          type: integer
+        discountPercent:
+          type: number
+        features:
+          type: array
+          items:
+            type: string
+
+    Subscription:
+      type: object
+      required: [id, planId, planName, status, expiresAt]
+      properties:
+        id:
+          type: string
+        planId:
+          type: string
+        planName:
+          type: string
+        status:
+          type: string
+        bookingsUsed:
+          type: integer
+        bookingsTotal:
+          type: integer
+        expiresAt:
+          type: string
+
+    HomeSummary:
+      type: object
+      required: [cuisineCategories, popularDishes, promotions]
+      properties:
+        cuisineCategories:
+          type: array
+          items:
+            type: object
+            required: [name, imageUrl, dishCount]
+            properties:
+              name:
+                type: string
+              imageUrl:
+                type: string
+              dishCount:
+                type: integer
+        popularDishes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Dish"
+        promotions:
+          type: array
+          items:
+            type: object
+            required: [id, title, description, discount]
+            properties:
+              id:
+                type: string
+              title:
+                type: string
+              description:
+                type: string
+              discount:
+                type: string
+              imageUrl:
+                type: ["string", "null"]
+        activeBooking:
+          $ref: "#/components/schemas/Booking"

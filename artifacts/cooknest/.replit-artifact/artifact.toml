@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "CookNest"
+version = "1.0.0"
+id = "artifacts/cooknest"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23837
+
+[services.development]
+run = "pnpm --filter @workspace/cooknest run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/cooknest", "run", "build" ]
+publicDir = "artifacts/cooknest/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23837"
+BASE_PATH = "/"

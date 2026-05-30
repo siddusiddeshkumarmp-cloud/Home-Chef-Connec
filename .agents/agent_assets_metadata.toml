@@ -1,0 +1,26 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "IRSORn-ssu4EUo_UuiAIw"
+uri = "file://artifacts/cooknest/src/assets/images/hero-bg.png"
+type = "image"
+title = "Premium dark orange food hero"
+
+[[generated]]
+id = "E8ludWfA4ivcWVI8xl9PP"
+uri = "file://artifacts/cooknest/src/assets/images/south-indian.png"
+type = "image"
+title = "South Indian food category"
+
+[[generated]]
+id = "S3zieCgJPqpWOnZ_IC_Sk"
+uri = "file://artifacts/cooknest/src/assets/images/north-indian.png"
+type = "image"
+title = "North Indian food category"
+
+[[generated]]
+id = "b5f7EJGBwr_3tYOt78xVs"
+uri = "file://artifacts/cooknest/src/assets/images/healthy-veg.png"
+type = "image"
+title = "Healthy veg food category"

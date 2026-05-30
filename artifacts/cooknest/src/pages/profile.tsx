@@ -1,0 +1,1 @@
+import { Button } from "@/components/ui/button"; import { signOut } from "@/lib/auth"; export default function Profile() { return <div className="p-6"><Button onClick={signOut}>Sign Out</Button></div>; }

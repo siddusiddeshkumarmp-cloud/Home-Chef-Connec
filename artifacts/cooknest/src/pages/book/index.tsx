@@ -1,0 +1,246 @@
+import { useState, useMemo } from "react";
+import { useLocation } from "wouter";
+import { motion, AnimatePresence } from "framer-motion";
+import { useListDishes, useCalculatePrice, useCreateBooking } from "@workspace/api-client-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Loader2, ArrowLeft, Plus, Minus, Info } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+
+const DURATION_OPTIONS = [
+  { value: 1, label: "1 Hour", hint: "approx 1 person worth of food" },
+  { value: 2, label: "2 Hours", hint: "approx 2 persons worth of food" },
+  { value: 3, label: "3 Hours", hint: "approx 3 persons worth of food" }
+];
+
+export default function Book() {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const [step, setStep] = useState(1);
+  const [selectedDishes, setSelectedDishes] = useState<string[]>([]);
+  const [duration, setDuration] = useState<number | null>(null);
+  const [isInstant, setIsInstant] = useState(true);
+  const [address, setAddress] = useState("");
+  const [cookingPreferences, setCookingPreferences] = useState("");
+
+  const { data: dishes, isLoading: loadingDishes } = useListDishes();
+  const calculatePriceMutation = useCalculatePrice();
+  const createBookingMutation = useCreateBooking();
+
+  const [priceResult, setPriceResult] = useState<any>(null);
+
+  const handleNext = async () => {
+    if (step === 1 && selectedDishes.length === 0) {
+      return toast({ title: "Select a dish", description: "Please select at least one dish to continue", variant: "destructive" });
+    }
+    if (step === 2 && !duration) {
+      return toast({ title: "Select duration", description: "Please select cooking duration", variant: "destructive" });
+    }
+    if (step === 3 && !address) {
+      return toast({ title: "Enter address", description: "Please enter your address", variant: "destructive" });
+    }
+
+    if (step === 4) {
+      // Calculate price before moving to step 5
+      try {
+        const result = await calculatePriceMutation.mutateAsync({
+          data: {
+            dishIds: selectedDishes,
+            durationHours: duration as 1 | 2 | 3,
+            isInstant
+          }
+        });
+        setPriceResult(result);
+        setStep(5);
+      } catch (err) {
+        toast({ title: "Price calculation failed", variant: "destructive" });
+      }
+    } else {
+      setStep(s => s + 1);
+    }
+  };
+
+  const handleConfirm = async () => {
+    try {
+      const result = await createBookingMutation.mutateAsync({
+        data: {
+          dishIds: selectedDishes,
+          durationHours: duration as 1 | 2 | 3,
+          address,
+          isInstant,
+          cookingPreferences,
+          paymentMethod: 'upi' // Defaulting to UPI, could make it selectable
+        }
+      });
+      setLocation(`/payment/${result.id}`);
+    } catch (err) {
+      toast({ title: "Booking failed", variant: "destructive" });
+    }
+  };
+
+  return (
+    <div className="flex flex-col min-h-screen bg-background pb-20">
+      <header className="px-5 pt-6 pb-4 bg-card border-b border-border sticky top-0 z-10 flex items-center">
+        {step > 1 ? (
+          <button onClick={() => setStep(s => s - 1)} className="p-2 -ml-2 text-foreground">
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+        ) : (
+          <div className="w-9" />
+        )}
+        <h1 className="flex-1 text-center font-bold text-lg">Book a Cook</h1>
+        <div className="w-9 text-right text-xs text-muted-foreground font-bold">{step}/5</div>
+      </header>
+
+      <div className="p-5 flex-1 flex flex-col">
+        {step === 1 && (
+          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="flex-1">
+            <h2 className="text-2xl font-black mb-1">What are you craving?</h2>
+            <p className="text-muted-foreground mb-6">Select dishes you want prepared.</p>
+            
+            {loadingDishes ? (
+              <div className="flex justify-center p-10"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+            ) : (
+              <div className="space-y-3">
+                {dishes?.map(dish => {
+                  const isSelected = selectedDishes.includes(dish.id);
+                  return (
+                    <div 
+                      key={dish.id} 
+                      onClick={() => setSelectedDishes(prev => 
+                        prev.includes(dish.id) ? prev.filter(id => id !== dish.id) : [...prev, dish.id]
+                      )}
+                      className={`p-4 rounded-xl border flex items-center justify-between transition-colors ${isSelected ? 'border-primary bg-primary/5' : 'border-border bg-card'}`}
+                    >
+                      <div>
+                        <h3 className="font-bold text-foreground">{dish.name}</h3>
+                        <p className="text-xs text-muted-foreground">{dish.cuisine} • {dish.complexity}</p>
+                      </div>
+                      <div className={`h-6 w-6 rounded-full flex items-center justify-center border ${isSelected ? 'bg-primary border-primary text-primary-foreground' : 'border-muted-foreground text-transparent'}`}>
+                        <Plus className="h-4 w-4" />
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </motion.div>
+        )}
+
+        {step === 2 && (
+          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="flex-1">
+            <h2 className="text-2xl font-black mb-1">How much time?</h2>
+            <p className="text-muted-foreground mb-6">Select duration based on portions needed.</p>
+            
+            <div className="space-y-4">
+              {DURATION_OPTIONS.map(opt => (
+                <div 
+                  key={opt.value}
+                  onClick={() => setDuration(opt.value)}
+                  className={`p-5 rounded-2xl border-2 transition-all ${duration === opt.value ? 'border-primary bg-primary/5' : 'border-border bg-card'}`}
+                >
+                  <h3 className="text-xl font-bold mb-1">{opt.label}</h3>
+                  <div className="flex items-center text-sm text-muted-foreground">
+                    <Info className="h-4 w-4 mr-2" />
+                    {opt.hint}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+
+        {step === 3 && (
+          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="flex-1">
+            <h2 className="text-2xl font-black mb-1">When and Where?</h2>
+            <p className="text-muted-foreground mb-6">Confirm delivery details.</p>
+            
+            <div className="space-y-6">
+              <div>
+                <label className="text-sm font-bold mb-2 block">Timing</label>
+                <div className="flex gap-4">
+                  <Button 
+                    variant={isInstant ? "default" : "outline"} 
+                    className="flex-1"
+                    onClick={() => setIsInstant(true)}
+                  >
+                    Instant (20 mins)
+                  </Button>
+                  <Button 
+                    variant={!isInstant ? "default" : "outline"} 
+                    className="flex-1"
+                    onClick={() => setIsInstant(false)}
+                  >
+                    Schedule Later
+                  </Button>
+                </div>
+              </div>
+
+              <div>
+                <label className="text-sm font-bold mb-2 block">Address</label>
+                <Input 
+                  placeholder="Enter full address" 
+                  value={address}
+                  onChange={e => setAddress(e.target.value)}
+                  className="bg-muted border-none h-12"
+                />
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {step === 4 && (
+          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="flex-1">
+            <h2 className="text-2xl font-black mb-1">Cooking Preferences</h2>
+            <p className="text-muted-foreground mb-6">Any specific instructions for the cook?</p>
+            
+            <textarea 
+              className="w-full h-32 p-4 rounded-xl bg-muted border-none resize-none focus:ring-2 focus:ring-primary outline-none"
+              placeholder="e.g. Less spicy, use olive oil, allergic to peanuts..."
+              value={cookingPreferences}
+              onChange={e => setCookingPreferences(e.target.value)}
+            />
+          </motion.div>
+        )}
+
+        {step === 5 && priceResult && (
+          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="flex-1">
+            <h2 className="text-2xl font-black mb-6">Booking Summary</h2>
+            
+            <div className="bg-card border border-border rounded-2xl p-5 space-y-4 mb-6">
+              <div className="flex justify-between items-center pb-4 border-b border-border">
+                <span className="text-muted-foreground">Cooking Charge ({duration}hr)</span>
+                <span className="font-bold">₹{priceResult.cookingCharge}</span>
+              </div>
+              <div className="flex justify-between items-center pb-4 border-b border-border">
+                <span className="text-muted-foreground">Instant Fee</span>
+                <span className="font-bold">₹{priceResult.instantFee}</span>
+              </div>
+              <div className="flex justify-between items-center text-lg">
+                <span className="font-black">Total</span>
+                <span className="font-black text-primary">₹{priceResult.total}</span>
+              </div>
+            </div>
+
+            <div className="bg-primary/10 text-primary p-4 rounded-xl text-sm font-medium flex items-start gap-3">
+              <Info className="h-5 w-5 shrink-0 mt-0.5" />
+              <p>Cook details will be revealed after payment confirmation.</p>
+            </div>
+          </motion.div>
+        )}
+
+        <div className="mt-8 pt-4">
+          {step < 5 ? (
+            <Button className="w-full h-14 text-lg font-bold rounded-xl" onClick={handleNext} disabled={calculatePriceMutation.isPending}>
+              {calculatePriceMutation.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : "Continue"}
+            </Button>
+          ) : (
+            <Button className="w-full h-14 text-lg font-bold rounded-xl" onClick={handleConfirm} disabled={createBookingMutation.isPending}>
+              {createBookingMutation.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : "Confirm & Proceed to Pay"}
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
