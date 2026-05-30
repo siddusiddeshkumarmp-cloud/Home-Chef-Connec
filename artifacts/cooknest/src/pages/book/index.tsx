@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useLocation } from "wouter";
+import { useState, useEffect } from "react";
+import { useLocation, useSearch } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { useListDishes, useCalculatePrice, useCreateBooking } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ const PRICING: Record<string, Record<number, number>> = {
 
 export default function Book() {
   const [, setLocation] = useLocation();
+  const search = useSearch();
   const { toast } = useToast();
   const [step, setStep] = useState(1);
   const [selectedDishes, setSelectedDishes] = useState<string[]>([]);
@@ -31,6 +32,17 @@ export default function Book() {
   const [paymentMethod, setPaymentMethod] = useState<"upi" | "cod">("upi");
 
   const { data: dishes, isLoading: loadingDishes } = useListDishes();
+
+  // Pre-select dish from ?dish=<id> query param (e.g. from home page card tap)
+  useEffect(() => {
+    if (!dishes) return;
+    const params = new URLSearchParams(search);
+    const dishId = params.get("dish");
+    if (dishId && dishes.some((d) => d.id === dishId)) {
+      setSelectedDishes([dishId]);
+    }
+  }, [dishes, search]);
+
   const calculatePriceMutation = useCalculatePrice();
   const createBookingMutation = useCreateBooking();
 
