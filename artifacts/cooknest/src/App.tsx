@@ -64,10 +64,14 @@ function Router() {
       <Route path="/" component={Landing} />
       <Route path="/login" component={Login} />
       <Route path="/home">
-        <ProtectedRoute component={Home} />
+        <AppLayout>
+          <Home />
+        </AppLayout>
       </Route>
       <Route path="/book">
-        <ProtectedRoute component={Book} />
+        <AppLayout>
+          <Book />
+        </AppLayout>
       </Route>
       <Route path="/payment/:bookingId">
         {(params) => (
