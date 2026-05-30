@@ -20,7 +20,7 @@ export default function Book() {
   const [selectedDishes, setSelectedDishes] = useState<string[]>([]);
   const [duration, setDuration] = useState<number | null>(null);
   const [isInstant, setIsInstant] = useState(true);
-  const [address, setAddress] = useState("");
+  const [address, setAddress] = useState("Electronic City, Bengaluru, Karnataka, India");
   const [cookingPreferences, setCookingPreferences] = useState("");
 
   const { data: dishes, isLoading: loadingDishes } = useListDishes();

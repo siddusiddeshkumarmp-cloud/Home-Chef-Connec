@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -28,6 +29,12 @@ function ProtectedRoute({ component: Component }: { component: any }) {
   const { session, loading } = useAuth();
   const [, setLocation] = useLocation();
 
+  useEffect(() => {
+    if (!loading && !session) {
+      setLocation("/login");
+    }
+  }, [loading, session, setLocation]);
+
   if (loading) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background text-primary">
@@ -37,8 +44,11 @@ function ProtectedRoute({ component: Component }: { component: any }) {
   }
 
   if (!session) {
-    setLocation("/login");
-    return null;
+    return (
+      <div className="flex h-screen w-full items-center justify-center bg-background text-primary">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
   }
 
   return (
