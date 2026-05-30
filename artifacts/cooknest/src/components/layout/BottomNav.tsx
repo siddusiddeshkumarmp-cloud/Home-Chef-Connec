@@ -8,7 +8,7 @@ export default function BottomNav() {
   const navItems = [
     { name: "Home", href: "/home", icon: Home },
     { name: "Book", href: "/book", icon: ChefHat },
-    { name: "Orders", href: "/tracking/recent", icon: ReceiptText },
+    { name: "Orders", href: "/profile", icon: ReceiptText },
     { name: "Profile", href: "/profile", icon: User },
   ];
 

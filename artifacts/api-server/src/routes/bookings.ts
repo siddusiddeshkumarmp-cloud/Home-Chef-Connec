@@ -95,7 +95,7 @@ router.post("/bookings", async (req, res): Promise<void> => {
   }
 
   const cookingCharge = PRICING[complexity]?.[parsed.data.durationHours] ?? 149;
-  const instantFee = parsed.data.isInstant ? 49 : 0;
+  const instantFee = parsed.data.isInstant ? 30 : 0;
   const total = cookingCharge + instantFee;
 
   const newBooking = {
