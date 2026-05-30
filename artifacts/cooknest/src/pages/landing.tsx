@@ -26,9 +26,9 @@ export default function Landing() {
           </p>
           
           <div className="mt-auto">
-            <Link href="/login">
+            <Link href="/home">
               <Button size="lg" className="w-full h-14 text-lg font-bold rounded-2xl shadow-xl shadow-primary/30">
-                Get Started
+                Explore the App
               </Button>
             </Link>
             <p className="text-center text-xs text-muted-foreground mt-4 font-medium">
