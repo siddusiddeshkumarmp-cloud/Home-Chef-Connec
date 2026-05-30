@@ -44,7 +44,7 @@ router.get("/home/summary", async (_req, res): Promise<void> => {
         imageUrl: null,
       },
     ],
-    activeBooking: null,
+    // activeBooking is optional — omit when none exists
   };
 
   res.json(GetHomeSummaryResponse.parse(summary));
