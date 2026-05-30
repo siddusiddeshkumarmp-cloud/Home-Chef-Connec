@@ -1,9 +1,8 @@
-import { useEffect } from "react";
-import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
+import { Switch, Route, Router as WouterRouter } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import { AuthProvider } from "@/contexts/AuthContext";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
 import Login from "@/pages/login";
@@ -14,7 +13,6 @@ import Tracking from "@/pages/tracking";
 import Profile from "@/pages/profile";
 import Subscriptions from "@/pages/subscriptions";
 import AppLayout from "@/components/layout/AppLayout";
-import { Loader2 } from "lucide-react";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -24,39 +22,6 @@ const queryClient = new QueryClient({
     },
   },
 });
-
-function ProtectedRoute({ component: Component }: { component: any }) {
-  const { session, loading } = useAuth();
-  const [, setLocation] = useLocation();
-
-  useEffect(() => {
-    if (!loading && !session) {
-      setLocation("/login");
-    }
-  }, [loading, session, setLocation]);
-
-  if (loading) {
-    return (
-      <div className="flex h-screen w-full items-center justify-center bg-background text-primary">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    );
-  }
-
-  if (!session) {
-    return (
-      <div className="flex h-screen w-full items-center justify-center bg-background text-primary">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    );
-  }
-
-  return (
-    <AppLayout>
-      <Component />
-    </AppLayout>
-  );
-}
 
 function Router() {
   return (
@@ -88,10 +53,14 @@ function Router() {
         )}
       </Route>
       <Route path="/profile">
-        <ProtectedRoute component={Profile} />
+        <AppLayout>
+          <Profile />
+        </AppLayout>
       </Route>
       <Route path="/subscriptions">
-        <ProtectedRoute component={Subscriptions} />
+        <AppLayout>
+          <Subscriptions />
+        </AppLayout>
       </Route>
       <Route component={NotFound} />
     </Switch>

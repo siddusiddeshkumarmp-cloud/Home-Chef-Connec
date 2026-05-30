@@ -1,13 +1,10 @@
 import { useState } from "react";
 import { useGetBooking, getGetBookingQueryKey } from "@workspace/api-client-react";
 import { useLocation } from "wouter";
-import { Loader2, ShieldCheck, CheckCircle2, Banknote, Smartphone, Mail, ArrowRight } from "lucide-react";
+import { Loader2, ShieldCheck, CheckCircle2, Banknote, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/contexts/AuthContext";
-import { signInWithOtp } from "@/lib/auth";
 
 export default function Payment({ bookingId }: { bookingId: string }) {
   const { data: booking, isLoading } = useGetBooking(bookingId, {
@@ -15,19 +12,12 @@ export default function Payment({ bookingId }: { bookingId: string }) {
   });
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const { session, loading: authLoading } = useAuth();
 
   const [selectedMethod, setSelectedMethod] = useState<"upi" | "cod">("upi");
   const [isPaying, setIsPaying] = useState(false);
   const [paid, setPaid] = useState(false);
 
-  // Inline verification state
-  const [showVerify, setShowVerify] = useState(false);
-  const [verifyEmail, setVerifyEmail] = useState("");
-  const [verifySending, setVerifySending] = useState(false);
-  const [verifySent, setVerifySent] = useState(false);
-
-  if (isLoading || authLoading) {
+  if (isLoading) {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -43,14 +33,6 @@ export default function Payment({ bookingId }: { bookingId: string }) {
     );
   }
 
-  const handlePayAttempt = () => {
-    if (!session) {
-      setShowVerify(true);
-      return;
-    }
-    void handlePay();
-  };
-
   const handlePay = async () => {
     setIsPaying(true);
     await new Promise((resolve) => setTimeout(resolve, 1500));
@@ -63,22 +45,6 @@ export default function Payment({ bookingId }: { bookingId: string }) {
     });
     await new Promise((resolve) => setTimeout(resolve, 800));
     setLocation(`/tracking/${bookingId}`);
-  };
-
-  const handleSendVerification = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!verifyEmail) return;
-    setVerifySending(true);
-    try {
-      const returnUrl = `${window.location.origin}${window.location.pathname}`;
-      await signInWithOtp(verifyEmail, returnUrl);
-      setVerifySent(true);
-      toast({ title: "Verification link sent", description: "Check your email and click the link to continue with payment." });
-    } catch (error: any) {
-      toast({ title: "Error", description: error.message || "Failed to send link", variant: "destructive" });
-    } finally {
-      setVerifySending(false);
-    }
   };
 
   return (
@@ -208,73 +174,12 @@ export default function Payment({ bookingId }: { bookingId: string }) {
             </motion.div>
           )}
         </AnimatePresence>
-
-        {/* Inline email verification gate */}
-        <AnimatePresence>
-          {showVerify && !session && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 10 }}
-              className="bg-card border-2 border-primary/30 rounded-2xl p-5"
-            >
-              <div className="flex items-center gap-3 mb-4">
-                <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                  <Mail className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <p className="font-bold text-foreground text-sm">Verify your email to pay</p>
-                  <p className="text-xs text-muted-foreground">We'll send a secure link — one tap and you're done</p>
-                </div>
-              </div>
-
-              {verifySent ? (
-                <div className="text-center py-2">
-                  <div className="inline-flex items-center gap-2 text-green-500 font-semibold text-sm mb-2">
-                    <CheckCircle2 className="h-4 w-4" />
-                    Link sent to {verifyEmail}
-                  </div>
-                  <p className="text-xs text-muted-foreground">Click the link in your email to return here and complete payment.</p>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="mt-3 text-xs"
-                    onClick={() => { setVerifySent(false); setVerifyEmail(""); }}
-                  >
-                    Use a different email
-                  </Button>
-                </div>
-              ) : (
-                <form onSubmit={handleSendVerification} className="flex gap-2">
-                  <Input
-                    type="email"
-                    placeholder="Enter your email"
-                    value={verifyEmail}
-                    onChange={(e) => setVerifyEmail(e.target.value)}
-                    className="flex-1 h-11 rounded-xl text-sm bg-background"
-                    required
-                  />
-                  <Button
-                    type="submit"
-                    disabled={verifySending || !verifyEmail}
-                    className="h-11 px-4 rounded-xl shrink-0"
-                  >
-                    {verifySending
-                      ? <Loader2 className="h-4 w-4 animate-spin" />
-                      : <ArrowRight className="h-4 w-4" />
-                    }
-                  </Button>
-                </form>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
 
       {/* Pay Button */}
       <div className="px-5 pb-8 pt-4 border-t border-border bg-card">
         <Button
-          onClick={handlePayAttempt}
+          onClick={handlePay}
           disabled={isPaying || paid}
           className="w-full h-14 text-lg font-bold rounded-xl"
           data-testid="button-pay"
@@ -285,8 +190,6 @@ export default function Payment({ bookingId }: { bookingId: string }) {
             </span>
           ) : isPaying ? (
             <Loader2 className="h-5 w-5 animate-spin" />
-          ) : !session ? (
-            "Verify Email to Pay"
           ) : selectedMethod === "upi" ? (
             `Pay Rs.${booking.totalAmount} via UPI`
           ) : (

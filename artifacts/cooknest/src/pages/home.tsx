@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
-import { useAuth } from "@/contexts/AuthContext";
 
 const FALLBACK_CATEGORIES = [
   { name: "South Indian", imageUrl: "https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a?w=400", dishCount: 10 },
@@ -29,7 +28,6 @@ const FALLBACK_PROMOS = [
 ];
 
 export default function Home() {
-  const { user } = useAuth();
   const { data: summary, isLoading } = useGetHomeSummary();
 
   const categories = summary?.cuisineCategories ?? FALLBACK_CATEGORIES;
@@ -49,7 +47,7 @@ export default function Home() {
             </div>
           </div>
           <div className="h-10 w-10 bg-primary/10 rounded-full flex items-center justify-center text-primary font-bold text-sm">
-            {user?.email?.charAt(0).toUpperCase() || 'U'}
+            D
           </div>
         </div>
         <div className="relative">
