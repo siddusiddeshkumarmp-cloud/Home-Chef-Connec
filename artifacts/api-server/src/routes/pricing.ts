@@ -39,7 +39,7 @@ router.post("/pricing/calculate", async (req, res): Promise<void> => {
   }
 
   const cookingCharge = PRICING_TABLE[detectedComplexity]?.[durationHours] ?? 149;
-  const instantFee = isInstant ? 49 : 0;
+  const instantFee = isInstant ? 30 : 0;
   const total = cookingCharge + instantFee;
 
   const breakdown = `${detectedComplexity} dishes • ${durationHours}hr session${isInstant ? " • Instant booking" : ""}`;
