@@ -172,34 +172,39 @@ export default function Home() {
         ) : (
           <div className="space-y-3">
             {popularDishes.map((dish) => (
-              <motion.div
-                key={dish.id}
-                whileTap={{ scale: 0.98 }}
-                className="flex gap-4 p-4 rounded-2xl bg-card border border-border/50 shadow-sm"
-                data-testid={`dish-card-${dish.id}`}
-              >
-                <div className="h-24 w-24 rounded-xl overflow-hidden bg-muted shrink-0 flex items-center justify-center">
-                  {dish.imageUrl ? (
-                    <img src={dish.imageUrl} alt={dish.name} className="h-full w-full object-cover" />
-                  ) : (
-                    <ChefHat className="h-10 w-10 text-muted-foreground/40" />
-                  )}
-                </div>
-                <div className="flex-1 py-1">
-                  <div className="flex justify-between items-start mb-1">
-                    <h4 className="font-bold text-foreground leading-tight">{dish.name}</h4>
-                    <div className={`text-[10px] px-2 py-0.5 rounded-sm font-bold ${dish.isVeg ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'}`}>
-                      {dish.isVeg ? 'VEG' : 'NON-VEG'}
+              <Link key={dish.id} href={`/book?dish=${dish.id}`}>
+                <motion.div
+                  whileHover={{ scale: 1.01 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="flex gap-4 p-4 rounded-2xl bg-card border border-border/50 shadow-sm cursor-pointer hover:border-primary/40 hover:shadow-md transition-shadow"
+                  data-testid={`dish-card-${dish.id}`}
+                >
+                  <div className="h-24 w-24 rounded-xl overflow-hidden bg-muted shrink-0 flex items-center justify-center">
+                    {dish.imageUrl ? (
+                      <img src={dish.imageUrl} alt={dish.name} className="h-full w-full object-cover" />
+                    ) : (
+                      <ChefHat className="h-10 w-10 text-muted-foreground/40" />
+                    )}
+                  </div>
+                  <div className="flex-1 py-1">
+                    <div className="flex justify-between items-start mb-1">
+                      <h4 className="font-bold text-foreground leading-tight">{dish.name}</h4>
+                      <div className={`text-[10px] px-2 py-0.5 rounded-sm font-bold ${dish.isVeg ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'}`}>
+                        {dish.isVeg ? 'VEG' : 'NON-VEG'}
+                      </div>
+                    </div>
+                    <p className="text-xs text-muted-foreground mb-2 line-clamp-2">{dish.description}</p>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center text-xs text-muted-foreground font-medium">
+                        <Star className="h-3 w-3 text-amber-400 mr-1 fill-amber-400" />
+                        <span className="mr-3">{dish.popularityScore?.toFixed(1) ?? '4.5'}</span>
+                        <span className="capitalize">{dish.complexity}</span>
+                      </div>
+                      <span className="text-xs font-bold text-primary">Book now</span>
                     </div>
                   </div>
-                  <p className="text-xs text-muted-foreground mb-2 line-clamp-2">{dish.description}</p>
-                  <div className="flex items-center text-xs text-muted-foreground font-medium">
-                    <Star className="h-3 w-3 text-amber-400 mr-1 fill-amber-400" />
-                    <span className="mr-3">{dish.popularityScore?.toFixed(1) ?? '4.5'}</span>
-                    <span className="capitalize">{dish.complexity}</span>
-                  </div>
-                </div>
-              </motion.div>
+                </motion.div>
+              </Link>
             ))}
           </div>
         )}
