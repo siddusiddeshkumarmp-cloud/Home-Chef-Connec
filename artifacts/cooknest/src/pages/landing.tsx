@@ -18,8 +18,8 @@ export default function Landing() {
             CookNest Exclusives
           </div>
           <h1 className="text-5xl font-black text-foreground tracking-tight leading-[1.1] mb-4">
-            Fresh Home Food.<br />
-            <span className="text-primary">In 20 Mins.</span>
+            Fresh Meals, Cooked at your Home<br />
+            <span className="text-primary">in 20 Minutes.</span>
           </h1>
           <p className="text-muted-foreground text-lg mb-10 leading-relaxed font-medium">
             Book a trusted home cook who arrives fast and cooks fresh food right in your kitchen.
