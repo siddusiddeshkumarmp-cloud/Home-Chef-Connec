@@ -23,7 +23,7 @@ const FALLBACK_DISHES = [
 ];
 
 const FALLBACK_PROMOS = [
-  { id: "p1", title: "First Booking Offer", description: "Get Rs.49 off on your first instant booking", discount: "Rs.49 OFF", imageUrl: null },
+  { id: "p1", title: "First Booking Free Cook", description: "Get a free cook in your kitchen on your first booking", discount: "FREE COOK", imageUrl: null },
   { id: "p2", title: "Weekend Special", description: "20% off on all bookings this weekend", discount: "20% OFF", imageUrl: null },
 ];
 

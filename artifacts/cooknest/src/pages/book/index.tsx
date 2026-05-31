@@ -296,7 +296,7 @@ export default function Book() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-bold mb-2 block">customer Address</label>
+                  <label className="text-sm font-bold mb-2 block">Customer Address</label>
                   <Input
                     placeholder="Enter full address"
                     value={address}
