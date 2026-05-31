@@ -264,7 +264,7 @@ export default function Book() {
           {step === 3 && (
             <motion.div key="step3" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="flex-1">
               <h2 className="text-2xl font-black mb-1">When and Where?</h2>
-              <p className="text-muted-foreground text-sm mb-5">Confirm timing and delivery address.</p>
+              <p className="text-muted-foreground text-sm mb-5">Confirm timing and customer address.</p>
 
               <div className="space-y-5">
                 <div>
@@ -296,7 +296,7 @@ export default function Book() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-bold mb-2 block">Delivery Address</label>
+                  <label className="text-sm font-bold mb-2 block">customer Address</label>
                   <Input
                     placeholder="Enter full address"
                     value={address}
