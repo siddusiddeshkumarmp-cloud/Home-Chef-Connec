@@ -24,7 +24,7 @@ router.get("/home/summary", async (_req, res): Promise<void> => {
     promotions: [
       {
         id: "promo-1",
-        title: "First Booking Free Delivery",
+        title: "First Booking Free cook in your kitchen",
         description: "Get Rs.49 off on your first instant booking",
         discount: "Rs.49 OFF",
         imageUrl: null,
