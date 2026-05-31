@@ -29,7 +29,6 @@ export default function Book() {
   const [isInstant, setIsInstant] = useState(true);
   const [address, setAddress] = useState("Electronic City, Bengaluru, Karnataka, India");
   const [cookingPreferences, setCookingPreferences] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<"upi" | "cod">("upi");
 
   const { data: dishes, isLoading: loadingDishes } = useListDishes();
 
@@ -97,7 +96,7 @@ export default function Book() {
           address,
           isInstant,
           cookingPreferences: cookingPreferences || undefined,
-          paymentMethod,
+          paymentMethod: "upi" as const,
         },
       });
       setLocation(`/payment/${result.id}`);
@@ -355,25 +354,9 @@ export default function Book() {
               {/* Payment method */}
               <div className="mb-4">
                 <label className="text-sm font-bold mb-2 block">Payment Method</label>
-                <div className="grid grid-cols-2 gap-3">
-                  <motion.button
-                    whileTap={{ scale: 0.97 }}
-                    onClick={() => setPaymentMethod("upi")}
-                    data-testid="pay-upi"
-                    className={`p-3 rounded-xl border-2 text-center transition-all ${paymentMethod === "upi" ? "border-primary bg-primary/5" : "border-border bg-card"}`}
-                  >
-                    <p className="font-bold text-sm">UPI</p>
-                    <p className="text-[10px] text-muted-foreground font-mono">7483958445@axl</p>
-                  </motion.button>
-                  <motion.button
-                    whileTap={{ scale: 0.97 }}
-                    onClick={() => setPaymentMethod("cod")}
-                    data-testid="pay-cod"
-                    className={`p-3 rounded-xl border-2 text-center transition-all ${paymentMethod === "cod" ? "border-primary bg-primary/5" : "border-border bg-card"}`}
-                  >
-                    <p className="font-bold text-sm">Cash on Delivery</p>
-                    <p className="text-[10px] text-muted-foreground">Pay when cook arrives</p>
-                  </motion.button>
+                <div className="p-3 rounded-xl border-2 border-primary bg-primary/5 text-center">
+                  <p className="font-bold text-sm">UPI</p>
+                  <p className="text-[10px] text-muted-foreground font-mono">7483958445@axl</p>
                 </div>
               </div>
 
