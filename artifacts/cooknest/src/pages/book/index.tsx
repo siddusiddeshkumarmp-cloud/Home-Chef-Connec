@@ -152,7 +152,11 @@ export default function Book() {
           {step === 1 && (
             <motion.div key="step1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="flex-1">
               <h2 className="text-2xl font-black mb-1">What are you craving?</h2>
-              <p className="text-muted-foreground text-sm mb-5">Select a dish to prepare.</p>
+              <p className="text-muted-foreground text-sm mb-3">Select a dish to prepare.</p>
+              <div className="flex items-start gap-2 bg-primary/8 border border-primary/20 rounded-xl px-3 py-2.5 mb-4">
+                <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                <p className="text-xs text-primary font-medium leading-snug">Only 1 dish per booking. To order another dish, complete this booking and place a new order.</p>
+              </div>
 
               {loadingDishes ? (
                 <div className="flex justify-center py-12">
