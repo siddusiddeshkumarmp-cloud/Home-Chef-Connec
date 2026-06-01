@@ -152,7 +152,7 @@ export default function Book() {
           {step === 1 && (
             <motion.div key="step1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="flex-1">
               <h2 className="text-2xl font-black mb-1">What are you craving?</h2>
-              <p className="text-muted-foreground text-sm mb-5">Select one or more dishes to prepare.</p>
+              <p className="text-muted-foreground text-sm mb-5">Select a dish to prepare.</p>
 
               {loadingDishes ? (
                 <div className="flex justify-center py-12">
@@ -166,13 +166,7 @@ export default function Book() {
                       <motion.div
                         key={dish.id}
                         whileTap={{ scale: 0.98 }}
-                        onClick={() =>
-                          setSelectedDishes((prev) =>
-                            prev.includes(dish.id)
-                              ? prev.filter((id) => id !== dish.id)
-                              : [...prev, dish.id]
-                          )
-                        }
+                        onClick={() => setSelectedDishes([dish.id])}
                         data-testid={`dish-select-${dish.id}`}
                         className={`p-4 rounded-xl border-2 flex items-center justify-between transition-all cursor-pointer ${
                           isSelected ? "border-primary bg-primary/5" : "border-border bg-card"
@@ -206,8 +200,7 @@ export default function Book() {
                   animate={{ opacity: 1, y: 0 }}
                   className="mt-4 p-3 bg-primary/10 rounded-xl text-sm font-medium text-primary"
                 >
-                  {selectedDishes.length} dish{selectedDishes.length > 1 ? "es" : ""} selected
-                  {detectedComplexity && ` • ${detectedComplexity} tier`}
+                  1 dish selected{detectedComplexity && ` • ${detectedComplexity} tier`}
                 </motion.div>
               )}
             </motion.div>
